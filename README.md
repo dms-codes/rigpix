@@ -1,84 +1,19 @@
-# Web Scraping with BeautifulSoup
+# RigPix Catalog & Specs Scraper + wxPython GUI
 
-This Python script demonstrates how to perform web scraping using BeautifulSoup to extract data from a webpage. In this example, we scrape data from the [RigPix](http://www.rigpix.com/icom/icomselect.htm) website, specifically the Icom radio models and their corresponding details.
+Alat baris perintah dan antarmuka desktop (`wxPython`) untuk mengindeks katalog perangkat radio dari RigPix ke basis data SQLite (`rigpix_all_catalog.db`), mengambil spesifikasi teknis mendalam (Level 2) dari halaman detail tiap model, serta menelusuri dan mengelola data secara lokal.
 
-## Prerequisites
+## Fitur Utama
 
-Before running the script, ensure you have the required libraries installed. You can install them using `pip`:
+* **Catalog Scraper (Level 1 — `main.py`):** Menemukan halaman merek/kategori dari RigPix, mengekstrak daftar model beserta `detail_url` dan bagian/kategori (`section`), lalu menyimpannya ke tabel `radios` secara *idempotent* (`ON CONFLICT(detail_url) DO UPDATE`).
+* **Specs Scraper (Level 2 — `scrape_specs.py`):** Mengambil spesifikasi teknis dari tiap `detail_url` di tabel `radios` ke tabel relasional `radio_specs` (`frequency_range`, `modes`, `tx_power`, `year_released`, `summary_notes`, dan seluruh pasangan atribut dalam `specs_json`), mendukung `--skip-existing`, `--brand`, `--limit`, `--delay`, serta *retry* dan *batch commit*.
+* **Desktop GUI (`rigpix_gui.py`):** Antarmuka `wxPython` dengan tabel virtual (`wx.LC_VIRTUAL`) untuk performa tinggi pada ribuan baris, panel detail spesifikasi, filter merek, **Find**, **Clear**, operasi **CRUD** (`Create`, `Read`, `Update`, `Delete`) ke SQLite, buka/salin URL, serta **sortir (`▲`/`▼`)** dan **pencarian per kolom** pada *column header*.
+
+## Persiapan Lingkungan (`.venv`)
+
+Disarankan menggunakan *virtual environment* mandiri di folder proyek agar dependensi tidak bercampur dengan instalasi Python sistem:
 
 ```bash
-pip install pandas requests beautifulsoup4
-```
-
-## Usage
-
-1. Import the necessary libraries:
-
-   ```python
-   import pandas as pd
-   import requests
-   from bs4 import BeautifulSoup
-   ```
-
-2. Specify the URL of the webpage you want to scrape:
-
-   ```python
-   url = "http://www.rigpix.com/icom/icomselect.htm"
-   ```
-
-3. Send an HTTP GET request to the URL and parse the HTML content using BeautifulSoup:
-
-   ```python
-   r = requests.get(url)
-   soup = BeautifulSoup(r.text, 'html.parser')
-   ```
-
-4. Identify the HTML elements that contain the data you want to extract. In this script, we find all `h3` headers:
-
-   ```python
-   headers = soup.find_all('h3')
-   ```
-
-5. Extract the headers into a list:
-
-   ```python
-   headers_list = []
-   for h in headers:
-       headers_list.append(h.text)
-   ```
-
-6. Create a dictionary to store the scraped data:
-
-   ```python
-   data = {}
-   ```
-
-7. Use Pandas to parse the HTML tables on the webpage and store them in a list:
-
-   ```python
-   df_list = pd.read_html(r.content)
-   ```
-
-8. Populate the `data` dictionary with the scraped data, using the headers as keys:
-
-   ```python
-   for i, l in enumerate(df_list[3:]):
-       data[headers_list[i]] = l
-   ```
-
-9. Print or further process the extracted data. In this script, we print the `data` dictionary:
-
-   ```python
-   print(data)
-   ```
-
-## Example
-
-The script retrieves information about Icom radio models and stores it in a dictionary, making it easy to work with the data programmatically.
-
-## License
-
-This script is provided under the [MIT License](LICENSE).
-```
-
-Feel free to customize the README.md file further to include additional information or usage examples for your specific project.
+cd /Users/donnysitompul/Code/rigpix
+python3 -m venv .venv
+/Users/donnysitompul/Code/rigpix/.venv/bin/python -m pip install --upgrade pip
+/Users/donnysitompul/Code/rigpix/.venv/bin/pip install requests beautifulsoup4 wxPython
