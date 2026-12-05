@@ -1,0 +1,11 @@
+
+# File database SQLite lokal
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
